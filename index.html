@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>SmartMail AI — Compose Better Emails</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="importmap">
+  {
+    "imports": {}
+  }
+  </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body data-theme="dark">
+    <div id="app" class="app">
+        <nav class="navbar">
+            <div class="nav-left">
+                <div class="brand">SmartMail <span class="dot">AI</span></div>
+                <ul class="nav-links">
+                    <li><a href="#" data-route="dashboard" class="active">Dashboard</a></li>
+                    <li><a href="#" data-route="pricing">Pricing</a></li>
+                    <li><a href="#" data-route="about">About</a></li>
+                </ul>
+            </div>
+            <div class="nav-right">
+                <button id="themeToggle" class="btn-icon" title="Toggle theme">🌗</button>
+                <div id="authWrap">
+                    <button id="signupBtn" class="btn">Sign up</button>
+                    <button id="loginBtn" class="btn primary">Log in</button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="layout">
+            <aside class="sidebar panel">
+                <div class="panel-header" style="margin-top: 12px; border-top: 1px solid var(--border-dark); padding-top: 16px;">
+                    <h4>Templates</h4>
+                </div>
+                <div class="templates list" style="flex: none; max-height: 140px; margin-bottom: 12px;">
+                    <button class="convCard templateBtn" data-subject="Follow-up: Our last meeting" data-prompt="I would like to follow up on our last meeting. Here are the key takeaways...">Follow-up email</button>
+                    <button class="convCard templateBtn" data-subject="Job Application: Software Engineer" data-prompt="I am writing to apply for the Software Engineer position. I have 5 years of experience...">Job application</button>
+                    <button class="convCard templateBtn" data-subject="Meeting Request" data-prompt="I would like to schedule a 15-minute meeting next week to discuss our collaboration.">Meeting request</button>
+                    <button class="convCard templateBtn" data-subject="Project Update: Q3 Status" data-prompt="Here is the status update for Q3. We have completed phase 1 and are starting phase 2.">Project update</button>
+                </div>
+
+                <div class="panel-header" style="border-top: 1px solid var(--border-dark); padding-top: 16px;">
+                    <h4>History</h4>
+                    <button id="newMailBtn" class="small">+ New</button>
+                </div>
+                <div id="history" class="history list"></div>
+
+                <div class="panel-footer" style="margin-top: 16px; border-top: 1px solid var(--border-dark); padding-top: 16px;">
+                    <label class="label" style="font-size:12px; color:var(--muted-dark); display:block; margin-bottom:6px;">Signature Block</label>
+                    <textarea id="signatureInput" class="input" style="min-height: 60px; font-size:13px; padding:8px;" placeholder="John Doe&#10;CEO at Startup"></textarea>
+                    
+                    <div style="margin-top: 12px; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 8px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+                            <span class="muted">Credits remaining:</span>
+                            <strong id="creditDisplay">--</strong>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="main panel">
+                <header class="main-header">
+                    <div>
+                        <h2 id="mainTitle">AI Email Generator</h2>
+                        <div id="mainSubtitle" class="muted">Compose professional emails instantly</div>
+                    </div>
+                    <div class="actions">
+                        <button id="clearBtn" class="small">Clear</button>
+                    </div>
+                </header>
+
+                <div class="generator">
+                    <form id="composerForm" class="composer">
+                        <label class="label" for="tone">Tone</label>
+                        <select id="tone" class="select" style="margin-bottom:16px;">
+                            <option>Professional</option>
+                            <option>Formal</option>
+                            <option>Friendly</option>
+                            <option>Executive</option>
+                        </select>
+
+                        <label class="label" for="subject">Subject / Purpose</label>
+                        <input id="subject" class="input" placeholder="e.g. Project Update" style="margin-bottom:16px;" />
+
+                        <label class="label" for="promptInput">Context & Instructions</label>
+                        <textarea id="promptInput" class="textarea" 
+                            placeholder="Give context, bullet points, recipient and goal..."></textarea>
+
+                        <div class="composer-actions">
+                            <button id="generateBtn" class="primary">Generate Email</button>
+                            <button id="regenerateBtn" class="small">Regenerate</button>
+                        </div>
+                    </form>
+
+                    <div class="output">
+                        <div class="output-header">
+                            <h4>Generated</h4>
+                            <div>
+                                <button id="copyBtn" class="small">Copy</button>
+                                <button id="downloadBtn" class="small">Download</button>
+                                <button id="saveBtn" class="small">Save</button>
+                            </div>
+                        </div>
+                        <div id="generated" class="generated" contenteditable="true" spellcheck="false" style="outline: none;">Your generated email will appear here.</div>
+                    </div>
+                </div>
+            </section>
+
+            <aside id="pricingPanel" class="pricing panel">
+                <div class="panel-header">
+                    <h4>Upgrade</h4>
+                </div>
+                <div class="pricing-cards">
+                    <div class="priceCard featured">
+                        <div class="priceTitle">Pro Plan</div>
+                        <div class="priceValue">$15<span style="font-size:14px;color:var(--muted-dark)">/mo</span></div>
+                        <ul class="features">
+                            <li>Unlimited generations</li>
+                            <li>Priority Mistral API</li>
+                            <li>Advanced tones</li>
+                        </ul>
+                        <button id="upgradeBtn" class="btn primary" style="width:100%">Upgrade to Pro</button>
+                        <div style="margin-top:12px;color:var(--muted);font-size:13px">Powered by Stripe checkout.</div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Auth Modal -->
+        <div id="authModal" class="modal hidden" aria-hidden="true">
+            <div class="modal-card">
+                <div class="modal-tabs">
+                    <button id="tabLogin" class="tab active">Log in</button>
+                    <button id="tabSignup" class="tab">Sign up</button>
+                </div>
+                <div id="loginView" class="authView">
+                    <form id="loginForm" class="authForm">
+                        <input id="loginEmail" type="email" placeholder="Email" class="input" required />
+                        <input id="loginPassword" type="password" placeholder="Password" class="input" required />
+                        <div class="row" style="justify-content:space-between">
+                            <label class="small"><input type="checkbox" id="remember"> Remember</label>
+                            <button type="submit" class="primary">Log in</button>
+                        </div>
+                    </form>
+                </div>
+                <div id="signupView" class="authView hidden">
+                    <form id="signupForm" class="authForm">
+                        <input id="suName" placeholder="Full name" class="input" required />
+                        <input id="suEmail" type="email" placeholder="Email" class="input" required />
+                        <input id="suPassword" type="password" placeholder="Password (min 4 chars)" class="input" required />
+                        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+                            <button type="submit" class="primary">Create account</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="toast" class="toast hidden"></div>
+
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>
